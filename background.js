@@ -4,6 +4,13 @@ const ORDER_TRACKING_ALARM = "polymakr-order-tracking";
 let orderPollRunning = false;
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "POLYMAKR_INDEPENDENT_ASSET_PRICE") {
+    fetchIndependentAssetPrice(message.symbol)
+      .then((result) => sendResponse({ result }))
+      .catch((error) => sendResponse({ error: error.message || String(error) }));
+    return true;
+  }
+
   if (message?.type === "POLYMAKR_SIMULATION_BOOK") {
     const tokenId = String(message.tokenId || "");
     if (!/^\d+$/.test(tokenId)) {
@@ -57,6 +64,81 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   });
   return true;
 });
+
+async function fetchIndependentAssetPrice(symbol) {
+  if (!/^[A-Z0-9]+USDT$/.test(String(symbol || ""))) {
+    throw new Error("O ativo independente solicitado é inválido.");
+  }
+  const symbolToCoinbaseProduct = {
+    BTCUSDT: "BTC-USD",
+    ETHUSDT: "ETH-USD",
+    SOLUSDT: "SOL-USD",
+    XRPUSDT: "XRP-USD"
+  };
+  const coinbaseProduct = symbolToCoinbaseProduct[symbol];
+  const failures = [];
+
+  if (coinbaseProduct) {
+    try {
+      const response = await fetchWithTimeout(`https://api.exchange.coinbase.com/products/${coinbaseProduct}/ticker`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      const price = Number(result.price);
+      if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
+      return { price, symbol, checkedAt: Date.now(), source: "Coinbase" };
+    } catch (error) {
+      failures.push(`Coinbase: ${error.message || String(error)}`);
+    }
+  }
+
+  try {
+    const url = new URL("https://api.binance.com/api/v3/ticker/price");
+    url.searchParams.set("symbol", symbol);
+    const response = await fetchWithTimeout(url.toString());
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await response.json();
+    const price = Number(result.price);
+    if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
+    return { price, symbol, checkedAt: Date.now(), source: "Binance" };
+  } catch (error) {
+    failures.push(`Binance: ${error.message || String(error)}`);
+  }
+
+  const coinGeckoIds = {
+    BTCUSDT: "bitcoin",
+    ETHUSDT: "ethereum",
+    SOLUSDT: "solana",
+    XRPUSDT: "ripple"
+  };
+  const coinGeckoId = coinGeckoIds[symbol];
+  if (coinGeckoId) {
+    try {
+      const url = `https://api.coingecko.com/api/v3/simple/price?ids=${coinGeckoId}&vs_currencies=usd`;
+      const response = await fetchWithTimeout(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      const price = Number(result[coinGeckoId]?.usd);
+      if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
+      return { price, symbol, checkedAt: Date.now(), source: "CoinGecko" };
+    } catch (error) {
+      failures.push(`CoinGecko: ${error.message || String(error)}`);
+    }
+  }
+
+  throw new Error(`Falha nas fontes independentes — ${failures.join("; ")}`);
+}
+
+async function fetchWithTimeout(url) {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), 5000)
+    : null;
+  try {
+    return await fetch(url, controller ? { signal: controller.signal } : undefined);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 async function fetchSimulationOrderBook(tokenId) {
   const url = new URL("https://clob.polymarket.com/book");

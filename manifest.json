@@ -14,7 +14,10 @@
     "https://*.polymarket.com/*",
     "https://gamma-api.polymarket.com/*",
     "https://clob.polymarket.com/*",
-    "https://data-api.polymarket.com/*"
+    "https://data-api.polymarket.com/*",
+    "https://api.binance.com/*",
+    "https://api.exchange.coinbase.com/*",
+    "https://api.coingecko.com/*"
   ],
   "background": {
     "service_worker": "background.js"

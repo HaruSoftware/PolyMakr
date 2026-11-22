@@ -2,6 +2,11 @@ const MARKET_ANALYSIS_SAMPLE_INTERVAL = 1500;
 const MARKET_ANALYSIS_HISTORY_LIMIT = 500;
 const MARKET_ANALYSIS_BOOK_INTERVAL = 15000;
 const MARKET_ANALYSIS_WINDOW = 5 * 60 * 1000;
+const MARKET_ANALYSIS_FORECASTS_KEY = "polymakr.marketAnalysisForecasts";
+const MARKET_ANALYSIS_FORECAST_VERSION = 2;
+const MARKET_ANALYSIS_FORECAST_MIN_SAMPLES = 20;
+const MARKET_ANALYSIS_FORECAST_MIN_DURATION = 60 * 1000;
+const MARKET_ANALYSIS_INDEPENDENT_INTERVAL = 2000;
 let marketAnalysisKey = "";
 let marketAnalysisHistory = [];
 let marketAnalysisBooks = null;
@@ -12,6 +17,20 @@ let marketAnalysisLastSampleAt = 0;
 let marketAnalysisRefreshRunning = false;
 let marketAnalysisActive = false;
 let marketAnalysisTimer = null;
+let marketAnalysisIndependentTimer = null;
+let marketAnalysisForecasts = {};
+let marketAnalysisIndependentPrice = null;
+let marketAnalysisIndependentStatus = "";
+
+chrome.storage.local.get([MARKET_ANALYSIS_FORECASTS_KEY]).then((stored) => {
+  const forecasts = stored[MARKET_ANALYSIS_FORECASTS_KEY];
+  marketAnalysisForecasts = forecasts && typeof forecasts === "object" && !Array.isArray(forecasts)
+    ? forecasts
+    : {};
+  if (marketAnalysisActive) renderMarketAnalysis();
+}).catch(() => {
+  marketAnalysisForecasts = {};
+});
 
 function observeMarketAnalysisQuotes(currentQuotes, currentMarketKey) {
   if (currentMarketKey !== marketAnalysisKey) {
@@ -20,8 +39,11 @@ function observeMarketAnalysisQuotes(currentQuotes, currentMarketKey) {
     marketAnalysisBooks = null;
     marketAnalysisBookFetchedAt = 0;
     marketAnalysisLastSampleAt = 0;
+    marketAnalysisIndependentPrice = null;
+    marketAnalysisIndependentStatus = "";
     marketAnalysisStatus = currentMarketKey ? "Coletando cotações observadas nesta sessão." : "";
     marketAnalysisStatusIsError = false;
+    if (marketAnalysisActive) refreshMarketAnalysisIndependentPrice();
   }
   if (!currentMarketKey) return;
 
@@ -41,15 +63,71 @@ function observeMarketAnalysisQuotes(currentQuotes, currentMarketKey) {
 function startMarketAnalysis() {
   marketAnalysisActive = true;
   renderMarketAnalysis();
+  refreshMarketAnalysisIndependentPrice();
+  window.clearTimeout(marketAnalysisIndependentTimer);
+  marketAnalysisIndependentTimer = window.setTimeout(refreshMarketAnalysisIndependentPriceLoop,
+    MARKET_ANALYSIS_INDEPENDENT_INTERVAL);
   refreshMarketAnalysisBook();
 }
 
 function stopMarketAnalysis() {
   marketAnalysisActive = false;
   window.clearTimeout(marketAnalysisTimer);
+  window.clearTimeout(marketAnalysisIndependentTimer);
   marketAnalysisTimer = null;
+  marketAnalysisIndependentTimer = null;
 }
 
+function refreshMarketAnalysisIndependentPriceLoop() {
+  refreshMarketAnalysisIndependentPrice();
+  if (marketAnalysisActive) {
+    marketAnalysisIndependentTimer = window.setTimeout(refreshMarketAnalysisIndependentPriceLoop,
+      MARKET_ANALYSIS_INDEPENDENT_INTERVAL);
+  }
+}
+
+async function refreshMarketAnalysisIndependentPrice() {
+  if (!activeMarketKey) return;
+  const symbol = marketAnalysisIndependentSymbol();
+  if (!symbol) {
+    marketAnalysisIndependentStatus = "Fonte independente indisponível para este ativo.";
+    marketAnalysisIndependentPrice = null;
+    if (marketAnalysisActive) renderMarketAnalysis();
+    return;
+  }
+  try {
+    const response = await chrome.runtime.sendMessage({
+      type: "POLYMAKR_INDEPENDENT_ASSET_PRICE",
+      symbol
+    });
+    if (!response || response.error) throw new Error(response?.error || "Falha ao consultar fonte independente.");
+    marketAnalysisIndependentPrice = response.result;
+    marketAnalysisIndependentStatus = "";
+  } catch (error) {
+    marketAnalysisIndependentPrice = null;
+    marketAnalysisIndependentStatus = error.message || String(error);
+  }
+  if (marketAnalysisActive) renderMarketAnalysis();
+}
+
+function marketAnalysisIndependentSymbol() {
+  const up = quotes.find((quote) => quote.outcome === "Up" && quoteMarketKey(quote) === activeMarketKey);
+  const pageText = [
+    up?.marketTitle,
+    up?.market,
+    up?.marketSlug,
+    activeMarketKey,
+    document.title,
+    document.querySelector("h1")?.textContent,
+    document.body?.innerText
+  ].filter(Boolean).join(" ").toLowerCase();
+  const text = pageText;
+  if (/\bbtc\b|bitcoin/.test(text)) return "BTCUSDT";
+  if (/\beth\b|ethereum/.test(text)) return "ETHUSDT";
+  if (/\bsol\b|solana/.test(text)) return "SOLUSDT";
+  if (/\bxrp\b|ripple/.test(text)) return "XRPUSDT";
+  return null;
+}
 async function refreshMarketAnalysisBook() {
   if (marketAnalysisRefreshRunning) return;
   window.clearTimeout(marketAnalysisTimer);
@@ -103,10 +181,11 @@ function renderMarketAnalysis() {
   const down = quotes.find((quote) => quote.outcome === "Down" && quoteMarketKey(quote) === activeMarketKey);
   title.textContent = up?.marketTitle || up?.market || "Abra um mercado com resultados Up/Down.";
 
-  const fearValue = shadow.querySelector('[data-analysis-value="fear"]');
-  const movementValue = shadow.querySelector('[data-analysis-value="movement"]');
+  const realValue = shadow.querySelector('[data-analysis-value="real"]');
+  const displayedValue = shadow.querySelector('[data-analysis-value="displayed"]');
+  const beatValue = shadow.querySelector('[data-analysis-value="beat"]');
   const trendValue = shadow.querySelector('[data-analysis-value="trend"]');
-  const rangeValue = shadow.querySelector('[data-analysis-value="range"]');
+  const forecastValue = shadow.querySelector('[data-analysis-value="forecast"]');
   const now = Date.now();
   const windowSamples = marketAnalysisHistory.filter((sample) =>
     sample.at >= now - MARKET_ANALYSIS_WINDOW
@@ -114,42 +193,69 @@ function renderMarketAnalysis() {
   const first = windowSamples[0];
   const last = windowSamples[windowSamples.length - 1];
 
-  fearValue.textContent = down ? `${down.price.toFixed(1)}¢ · ${down.price.toFixed(1)}%` : "—";
+  const marketPrices = readMarketValueDifference();
+  realValue.textContent = marketAnalysisIndependentPrice
+    ? formatMarketAnalysisAssetPrice(marketAnalysisIndependentPrice.price)
+    : "Não localizado";
+  beatValue.textContent = marketPrices.priceToBeat === null
+    ? "Não localizado"
+    : formatMarketAnalysisAssetPrice(marketPrices.priceToBeat);
+  displayedValue.textContent = marketPrices.currentPrice === null
+    ? "Não localizado"
+    : formatMarketAnalysisAssetPrice(marketPrices.currentPrice);
+  shadow.querySelector('[data-analysis-detail="real"]').textContent =
+    marketAnalysisIndependentStatus
+      ? marketAnalysisIndependentStatus
+      : marketAnalysisIndependentPrice
+        ? `${marketAnalysisIndependentPrice.source} · dif. vs Beat: ${formatMarketAnalysisDifference(marketAnalysisIndependentPrice.price - marketPrices.priceToBeat)}`
+        : "Consultando fonte independente.";
+  shadow.querySelector('[data-analysis-detail="displayed"]').textContent =
+    marketPrices.currentPrice === null
+      ? "Current/Final price não encontrado sem ambiguidade."
+      : `Polymarket · dif. vs Beat: ${formatMarketAnalysisDifference(marketPrices.currentPrice - marketPrices.priceToBeat)}`
+        + (marketAnalysisIndependentPrice
+          ? ` · descolamento: ${formatMarketAnalysisDifference(marketPrices.currentPrice - marketAnalysisIndependentPrice.price)}`
+          : "");
+  shadow.querySelector('[data-analysis-detail="beat"]').textContent =
+    marketPrices.priceToBeat === null
+      ? "Limite exibido pelo mercado não encontrado."
+      : "Limite usado para resolver o resultado. Independente vs Beat acima.";
+
   if (first && last && first !== last) {
     const movement = last.up - first.up;
     const observedPeriod = formatMarketAnalysisDuration(last.at - first.at);
-    shadow.querySelector('[data-analysis-value="movement"]').previousElementSibling.textContent =
-      `Movimento Up · ${observedPeriod}`;
-    shadow.querySelector('[data-analysis-value="range"]').previousElementSibling.textContent =
-      `Amplitude Up · ${observedPeriod}`;
     trendValue.previousElementSibling.textContent = `Tendência Up · ${observedPeriod}`;
-    movementValue.textContent = `${movement > 0 ? "+" : ""}${movement.toFixed(1)} pp`;
-    movementValue.className = movement > 0 ? "analysis-up" : movement < 0 ? "analysis-down" : "";
-    shadow.querySelector('[data-analysis-detail="movement"]').textContent =
-      `Up: ${first.up.toFixed(1)}¢ → ${last.up.toFixed(1)}¢ no período observado.`;
     const direction = movement >= 0.3 ? "Alta ↑" : movement <= -0.3 ? "Baixa ↓" : "Lateral";
     trendValue.textContent = direction;
     trendValue.className = movement >= 0.3 ? "analysis-up" : movement <= -0.3 ? "analysis-down" : "";
     shadow.querySelector('[data-analysis-detail="trend"]').textContent =
-      `Variação de ${movement > 0 ? "+" : ""}${movement.toFixed(1)} pp no período observado.`;
-    const values = windowSamples.map((sample) => sample.up);
-    rangeValue.textContent = `${(Math.max(...values) - Math.min(...values)).toFixed(1)} pp`;
+      `Up: ${first.up.toFixed(1)}¢ → ${last.up.toFixed(1)}¢ · ${movement > 0 ? "+" : ""}${movement.toFixed(1)} pp.`;
   } else {
-    movementValue.textContent = "Coletando…";
-    movementValue.className = "";
     trendValue.textContent = "Coletando…";
     trendValue.className = "";
     trendValue.previousElementSibling.textContent = "Tendência Up · janela observada";
-    rangeValue.textContent = "—";
-    shadow.querySelector('[data-analysis-value="movement"]').previousElementSibling.textContent =
-      "Movimento Up · janela observada";
-    shadow.querySelector('[data-analysis-value="range"]').previousElementSibling.textContent =
-      "Amplitude Up · janela observada";
-    trendValue.previousElementSibling.textContent = "Tendência Up · janela observada";
-    shadow.querySelector('[data-analysis-detail="movement"]').textContent =
-      "São necessárias ao menos duas observações.";
     shadow.querySelector('[data-analysis-detail="trend"]').textContent =
       "A tendência aparece após observar o mercado por algum tempo.";
+  }
+
+  ensureMarketAnalysisForecast(up, down, windowSamples, marketPrices);
+  const forecast = activeMarketKey ? marketAnalysisForecasts[activeMarketKey] : null;
+  if (forecast?.version === MARKET_ANALYSIS_FORECAST_VERSION) {
+    forecastValue.textContent = `${forecast.label} · ${forecast.probability.toFixed(0)}%`;
+    forecastValue.className = forecast.outcome === "Up" ? "analysis-up" : forecast.outcome === "Down" ? "analysis-down" : "";
+    shadow.querySelector('[data-analysis-detail="forecast"]').textContent =
+      `Previsão fixa criada às ${new Date(forecast.createdAt).toLocaleTimeString("pt-BR")}; não será recalculada.`;
+  } else {
+    forecastValue.textContent = "Calculando…";
+    forecastValue.className = "";
+    const elapsed = last && first ? last.at - first.at : 0;
+    const remainingSeconds = Math.max(0, Math.ceil((MARKET_ANALYSIS_FORECAST_MIN_DURATION - elapsed) / 1000));
+    shadow.querySelector('[data-analysis-detail="forecast"]').textContent =
+      windowSamples.length < MARKET_ANALYSIS_FORECAST_MIN_SAMPLES
+        ? `Aguardar coleta: ${windowSamples.length}/${MARKET_ANALYSIS_FORECAST_MIN_SAMPLES} observações e pelo menos 60 s.`
+        : remainingSeconds > 0
+          ? `Consolidação em aproximadamente ${remainingSeconds} s.`
+          : "Calculando previsão com os dados consolidados.";
   }
 
   status.textContent = marketAnalysisStatusIsError
@@ -221,6 +327,51 @@ function renderMarketAnalysisBooks() {
   }
 }
 
+function ensureMarketAnalysisForecast(up, down, samples, marketPrices) {
+  if (!activeMarketKey) return;
+  const existing = marketAnalysisForecasts[activeMarketKey];
+  if (existing?.version === MARKET_ANALYSIS_FORECAST_VERSION) return;
+  if (!up || !down || samples.length < MARKET_ANALYSIS_FORECAST_MIN_SAMPLES
+    || marketPrices.priceToBeat === null || marketPrices.priceToBeat <= 0
+    || !marketAnalysisIndependentPrice?.price) return;
+
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  if (last.at - first.at < MARKET_ANALYSIS_FORECAST_MIN_DURATION) return;
+  const movement = last.up - first.up;
+  const distance = marketAnalysisIndependentPrice.price - marketPrices.priceToBeat;
+  const scale = Math.max(Math.abs(marketPrices.priceToBeat) * 0.0005, 25);
+  const intrinsicUp = 1 / (1 + Math.exp(-distance / scale));
+  const marketUp = up.price / 100;
+  const trendUp = 0.5 + Math.max(-20, Math.min(20, movement)) / 40;
+
+  let imbalance = 0;
+  const upBook = marketAnalysisBooks?.Up;
+  if (upBook) {
+    const bidDepth = marketAnalysisDepth(upBook.bids);
+    const askDepth = marketAnalysisDepth(upBook.asks);
+    const totalDepth = bidDepth + askDepth;
+    if (totalDepth > 0) imbalance = (bidDepth - askDepth) / totalDepth;
+  }
+  const bookUp = 0.5 + Math.max(-1, Math.min(1, imbalance)) * 0.5;
+  const probabilityUp = Math.max(0.01, Math.min(0.99,
+    0.55 * marketUp + 0.30 * intrinsicUp + 0.10 * trendUp + 0.05 * bookUp
+  ));
+
+  const outcome = probabilityUp >= 0.55 ? "Up" : probabilityUp <= 0.45 ? "Down" : "Equilíbrio";
+  const forecast = {
+    version: MARKET_ANALYSIS_FORECAST_VERSION,
+    outcome,
+    label: outcome === "Up" ? "Alta provável" : outcome === "Down" ? "Baixa provável" : "Resultado equilibrado",
+    probability: outcome === "Down" ? (1 - probabilityUp) * 100 : probabilityUp * 100,
+    createdAt: Date.now()
+  };
+  marketAnalysisForecasts[activeMarketKey] = forecast;
+  chrome.storage.local.set({
+    [MARKET_ANALYSIS_FORECASTS_KEY]: marketAnalysisForecasts
+  }).catch(() => {});
+}
+
 function marketAnalysisDepth(levels) {
   return levels.slice(0, 5).reduce((total, level) => total + level.price * level.size, 0);
 }
@@ -231,6 +382,21 @@ function formatMarketAnalysisUsd(value) {
     currency: "USD",
     maximumFractionDigits: 2
   }).format(value);
+}
+
+function formatMarketAnalysisAssetPrice(value) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(value);
+}
+
+function formatMarketAnalysisDifference(value) {
+  if (!Number.isFinite(value)) return "—";
+  const formatted = formatMarketAnalysisAssetPrice(Math.abs(value));
+  return `${value > 0 ? "+" : value < 0 ? "-" : ""}${formatted.replace("US$", "")}`;
 }
 
 function formatMarketAnalysisDuration(milliseconds) {

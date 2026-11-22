@@ -65,7 +65,15 @@ shadow.innerHTML = `
     .analysis-refresh:disabled { cursor: wait; opacity: .6; }
     .analysis-status { min-height: 16px; margin: 10px 0; color: #657168; font-size: 10px; }
     .analysis-status.error { color: #a33b2e; }
-    .analysis-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .analysis-price-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .analysis-price-card { min-width: 0; padding: 12px; border: 1px solid #e6ebe7; border-radius: 10px; background: #f8faf8; }
+    .analysis-price-card.real { border-top: 3px solid #3859e8; }
+    .analysis-price-card.displayed { border-top: 3px solid #087c3b; }
+    .analysis-price-card.beat { border-top: 3px solid #d68b17; }
+    .analysis-price-card span { display: block; color: #78827b; font-size: 10px; }
+    .analysis-price-card strong { display: block; margin-top: 5px; font-size: 17px; white-space: nowrap; }
+    .analysis-price-card small { display: block; min-height: 28px; margin-top: 5px; color: #657168; font-size: 9px; line-height: 1.4; }
+    .analysis-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .analysis-metric { min-width: 0; padding: 11px; border: 1px solid #e6ebe7; border-radius: 10px; background: #f8faf8; }
     .analysis-metric span { display: block; color: #78827b; font-size: 10px; }
     .analysis-metric strong { display: block; margin-top: 5px; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.01em; }
@@ -456,6 +464,7 @@ shadow.innerHTML = `
         justify-content: center; gap: 3px; padding: 5px 4px; font-size: 9px; text-align: center; }
       .tab svg { width: 17px; height: 17px; flex-basis: 17px; }
       .views { order: 1; }
+      .analysis-price-row { grid-template-columns: repeat(3, minmax(180px, 1fr)); overflow-x: auto; }
       .analysis-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -659,11 +668,14 @@ shadow.innerHTML = `
         <button class="analysis-refresh" type="button">Atualizar</button>
       </div>
       <p class="analysis-status" role="status" aria-live="polite">Aguardando dados do mercado.</p>
+      <div class="analysis-price-row">
+        <article class="analysis-price-card real"><span>Preço real · fonte independente</span><strong data-analysis-value="real">—</strong><small data-analysis-detail="real">Consultando Coinbase/Binance Spot.</small></article>
+        <article class="analysis-price-card displayed"><span>Preço exibido · Polymarket</span><strong data-analysis-value="displayed">—</strong><small data-analysis-detail="displayed">Current/Final price exibido pelo mercado.</small></article>
+        <article class="analysis-price-card beat"><span>Preço To Beat</span><strong data-analysis-value="beat">—</strong><small data-analysis-detail="beat">Limite usado para resolver o resultado.</small></article>
+      </div>
       <div class="analysis-metrics">
-        <article class="analysis-metric"><span>Medo · preço de Down</span><strong data-analysis-value="fear">—</strong><small>Probabilidade implícita pelo preço do resultado Down.</small></article>
-        <article class="analysis-metric"><span>Movimento Up · janela observada</span><strong data-analysis-value="movement">—</strong><small data-analysis-detail="movement">Variação da cotação observada.</small></article>
         <article class="analysis-metric"><span>Tendência Up · janela observada</span><strong data-analysis-value="trend">—</strong><small data-analysis-detail="trend">Calculada pelas cotações observadas nesta página.</small></article>
-        <article class="analysis-metric"><span>Amplitude Up · janela observada</span><strong data-analysis-value="range">—</strong><small>Máxima menos mínima observadas na janela.</small></article>
+        <article class="analysis-metric"><span>Previsão fixa do mercado</span><strong data-analysis-value="forecast">—</strong><small data-analysis-detail="forecast">Calculada uma única vez até o fim deste mercado.</small></article>
       </div>
       <section class="analysis-section">
         <h3>Cotações observadas</h3>
