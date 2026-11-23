@@ -99,9 +99,12 @@ function renderValueDifferenceFields(container, parameter = null) {
 
 function parseDisplayedMarketUsd(value) {
   const match = String(value || "").replace(/\u00a0/g, " ").trim()
-    .match(/^\$\s*(-?[\d,]+(?:\.\d+)?)$/);
+    .match(/^\$\s*(-?[\d.,]+)$/);
   if (!match) return null;
-  const parsed = Number(match[1].replace(/,/g, ""));
+  const normalized = match[1]
+    .replace(/[.,](?=\d{3}(?:[.,]|$))/g, "")
+    .replace(",", ".");
+  const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
@@ -116,15 +119,23 @@ function readLabeledMarketPrice(labels) {
 
     for (const label of labelNodes) {
       let ancestor = label.parentElement;
-      for (let depth = 0; ancestor && depth < 6; depth += 1, ancestor = ancestor.parentElement) {
+      for (let depth = 0; ancestor && depth < 3; depth += 1, ancestor = ancestor.parentElement) {
+        const animatedPrices = [...ancestor.querySelectorAll(".pk-animated-label__text")]
+          .map((element) => ({ element, value: parseDisplayedMarketUsd(element.textContent) }))
+          .filter((price) => price.value !== null && isVisible(price.element));
+        if (animatedPrices.length === 1) return animatedPrices[0];
+        if (animatedPrices.length > 1) return null;
+
         const prices = [...ancestor.querySelectorAll("span,div")]
           .filter((element) => element !== label
             && element.childElementCount === 0
             && isVisible(element))
-          .map((element) => parseDisplayedMarketUsd(element.textContent))
-          .filter((value) => value !== null);
-        const uniquePrices = [...new Set(prices)];
-        if (uniquePrices.length === 1) return uniquePrices[0];
+          .map((element) => ({ element, value: parseDisplayedMarketUsd(element.textContent) }))
+          .filter((price) => price.value !== null);
+        const uniquePrices = [...new Set(prices.map((price) => price.value))];
+        if (uniquePrices.length === 1) {
+          return prices.find((price) => price.value === uniquePrices[0]);
+        }
       }
     }
     return null;
@@ -137,8 +148,11 @@ function readMarketValueDifference() {
     && Date.now() - marketValueDifferenceSnapshot.checkedAt < 250) {
     return marketValueDifferenceSnapshot;
   }
-  const currentPrice = readLabeledMarketPrice(["Current price", "Final price"]);
-  const priceToBeat = readLabeledMarketPrice(["Price To Beat"]);
+  const currentPriceReading = readLabeledMarketPrice(["Current price", "Final price"]);
+  const priceToBeatReading = readLabeledMarketPrice(["Price To Beat"]);
+  const samePriceElement = currentPriceReading?.element === priceToBeatReading?.element;
+  const currentPrice = currentPriceReading && !samePriceElement ? currentPriceReading.value : null;
+  const priceToBeat = priceToBeatReading?.value ?? null;
   marketValueDifferenceSnapshot = {
     marketKey: activeMarketKey,
     checkedAt: Date.now(),
