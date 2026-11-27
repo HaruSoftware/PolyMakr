@@ -595,6 +595,9 @@ async function resolveMarketTradingData(rule) {
   const isExplicitlyTrue = (value) => value === true || value === "true";
   const endDate = parseMarketEndDate(market.endDate)
     ?? parseMarketEndDate(market.endDateIso);
+  const startDate = parseMarketEndDate(market.eventStartTime)
+    ?? parseMarketEndDate(market.startDate)
+    ?? parseMarketEndDate(market.createdAt);
   return {
     conditionId: market.conditionId,
     assetId: String(assetIds[outcomeIndex]),
@@ -602,6 +605,7 @@ async function resolveMarketTradingData(rule) {
       normalizeMarketLabel(outcome),
       String(assetIds[index] || "")
     ])),
+    startDate: Number.isFinite(startDate) ? startDate : null,
     endDate: Number.isFinite(endDate) ? endDate : null,
     isClosed: isExplicitlyTrue(market.closed),
     isActive: !isExplicitlyFalse(market.active)

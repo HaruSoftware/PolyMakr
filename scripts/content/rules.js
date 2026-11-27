@@ -94,7 +94,7 @@ async function saveRule(data, ruleForm, defaultMode) {
     "success");
   renderRules();
   renderQuotes();
-  if (oldRule) selectView("rules");
+  selectView("rules");
 }
 
 function persistRules() {

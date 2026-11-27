@@ -19,8 +19,8 @@ shadow.innerHTML = `
     .backdrop.open { display: block; }
     .panel {
       position: fixed; z-index: 2147483647; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      display: none; flex-direction: column; width: min(1040px, calc(100vw - 28px));
-      height: min(760px, calc(100vh - 32px)); max-height: calc(100vh - 32px);
+      display: none; flex-direction: column; width: min(1080px, calc(100vw - 28px));
+      height: min(780px, calc(100vh - 32px)); max-height: calc(100vh - 32px);
       overflow: hidden; border: 1px solid #dfe6e0; border-radius: 18px;
       background: #fff; color: #18211b; box-shadow: 0 12px 40px #0003;
       font: 13px/1.45 Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -43,15 +43,18 @@ shadow.innerHTML = `
     .tab svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor;
       stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
     .views { display: flex; flex: 1 1 auto; min-width: 0; min-height: 0; }
-    .view { display: none; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; padding: 18px;
+    .view { display: none; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; padding: 20px 22px;
       scrollbar-width: thin; scrollbar-color: #c5d0c8 transparent; }
     [data-panel="create"] form { max-width: 560px; margin: 0 auto; }
     .view.active { display: block; }
-    .view[data-panel="create"].active { display: flex; flex-direction: column; gap: 12px; }
+    .view[data-panel="create"].active { display: flex; flex-direction: column; gap: 14px; }
     .view[data-panel="rules"].active { display: flex; flex-direction: column; }
-    .view h2 { margin: 0 0 14px; font-size: 15px; }
-    .create-mode-tabs { display: flex; width: fit-content; max-width: 100%; flex: 0 0 auto; gap: 3px; padding: 4px; border: 1px solid #dfe6e0; border-radius: 10px; background: #f3f6f3; }
-    .create-mode-tab { min-width: 112px; padding: 7px 14px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #657168; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
+    .view h2 { margin: 0 0 14px; font-size: 16px; }
+    .create-topbar { display: flex; width: min(940px, 100%); margin: 0 auto; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .create-back-button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 7px 12px; border: 1px solid #dfe6e0; border-radius: 9px; background: #fff; color: #435047; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; transition: background .15s, border-color .15s; }
+    .create-back-button:hover { border-color: #c5d2c8; background: #f5f8f5; }
+    .create-mode-tabs { display: flex; width: fit-content; max-width: 100%; flex: 0 0 auto; gap: 4px; padding: 4px; border: 1px solid #dfe6e0; border-radius: 10px; background: #f3f6f3; }
+    .create-mode-tab { min-width: 116px; padding: 7px 14px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #657168; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .create-mode-tab:hover { color: #435047; }
     .create-mode-tab[aria-selected="true"] { border-color: #d3e4d7; background: #fff; color: #087c3b; box-shadow: 0 1px 2px #17211b0a; }
     .create-mode-tab:focus-visible { outline: 2px solid #63a879; outline-offset: 2px; }
@@ -61,6 +64,10 @@ shadow.innerHTML = `
     .analysis-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .analysis-heading h2 { margin-bottom: 4px; }
     .analysis-market-title { margin: 0; color: #78827b; font-size: 11px; }
+    .analysis-market-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .analysis-badge { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid #dfe6e0; border-radius: 999px; background: #f8faf8; color: #435047; font-size: 9px; font-weight: 700; }
+    .analysis-badge.timeframe { border-color: #c8d8f8; background: #eef3ff; color: #2d4ea3; }
+    .analysis-badge.remaining { border-color: #ead7b7; background: #fff8eb; color: #8a5a00; }
     .analysis-refresh { flex: 0 0 auto; padding: 8px 11px; border: 1px solid #dfe6e0; border-radius: 8px; background: #fff; color: #435047; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .analysis-refresh:disabled { cursor: wait; opacity: .6; }
     .analysis-status { min-height: 16px; margin: 10px 0; color: #657168; font-size: 10px; }
@@ -82,6 +89,21 @@ shadow.innerHTML = `
     .analysis-down { color: #a33b2e; }
     .analysis-section { margin-top: 14px; padding: 12px; border: 1px solid #e6ebe7; border-radius: 10px; background: #fff; }
     .analysis-section h3 { margin: 0 0 8px; font-size: 12px; }
+    .analysis-oracle-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .analysis-oracle-header h3 { margin: 0; }
+    .analysis-oracle-confidence { padding: 3px 8px; border-radius: 999px; background: #eef1ef; color: #59645d; font-size: 9px; font-weight: 750; }
+    .analysis-oracle-confidence.alta { background: #e4f5ea; color: #087c3b; }
+    .analysis-oracle-confidence.media { background: #fff3d8; color: #8a5a00; }
+    .analysis-oracle-confidence.baixa { background: #fde9e8; color: #a33b2e; }
+    .analysis-oracle-signals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .analysis-signal-card { min-width: 0; padding: 9px 10px; border: 1px solid #e9eeea; border-radius: 8px; background: #f8faf8; }
+    .analysis-signal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .analysis-signal-top strong { font-size: 10px; color: #26332a; }
+    .analysis-signal-dir { flex: 0 0 auto; padding: 2px 6px; border-radius: 5px; background: #eef1ef; color: #59645d; font-size: 9px; font-weight: 750; }
+    .analysis-signal-dir.up { background: #e4f5ea; color: #087c3b; }
+    .analysis-signal-dir.down { background: #fde9e8; color: #a33b2e; }
+    .analysis-signal-dir.neutral { background: #eef1ef; color: #59645d; }
+    .analysis-signal-card small { display: block; margin-top: 4px; color: #657168; font-size: 9px; line-height: 1.35; }
     .analysis-chart { display: block; width: 100%; height: auto; min-height: 130px; overflow: visible; }
     .analysis-chart-grid { stroke: #edf0ed; stroke-width: 1; }
     .analysis-chart-time { fill: #78827b; font-size: 9px; }
@@ -133,23 +155,26 @@ shadow.innerHTML = `
     .save-action.favorite:hover { background: #cb7610; }
     .star { font-size: 16px; line-height: 1; }
     .hint { margin: 0; color: #78827b; font-size: 10px; line-height: 1.45; }
-    .board { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
-    .board-lane { display: flex; min-width: 0; min-height: 0; height: 100%; flex-direction: column; overflow: hidden; padding: 9px; border: 1px solid #e6ebe7; border-radius: 12px; background: #f7f9f7; transition: background .15s, border-color .15s; }
+    .board { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+    .board-lane { display: flex; min-width: 0; min-height: 0; height: 100%; flex-direction: column; overflow: hidden; padding: 11px; border: 1px solid #e6ebe7; border-radius: 12px; background: #f7f9f7; transition: background .15s, border-color .15s; }
     .board-lane.drag-over { border-color: #087c3b; background: #e8f4ec; }
-    .lane-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 5px; margin: 0 0 9px; font-size: 12px; font-weight: 750; }
-    .lane-count { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; background: #e9eeea; color: #59645d; font-size: 9px; }
-    .rules, .favorites { display: grid; flex: 1 1 auto; align-content: start; gap: 6px; min-height: 0; overflow-y: auto;
+    .lane-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 10px; font-size: 12px; font-weight: 750; }
+    .lane-count { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: #e9eeea; color: #59645d; font-size: 10px; }
+    .rules, .favorites { display: grid; flex: 1 1 auto; align-content: start; gap: 8px; min-height: 0; overflow-y: auto;
       overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c5d0c8 transparent; }
-    .favorite-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 7px; }
-    .favorite-filter { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 4px; padding: 5px 3px; border: 1px solid #e1e7e2; border-radius: 6px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 9px; font-weight: 750; }
+    .favorite-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+    .favorite-filter { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; border: 1px solid #e1e7e2; border-radius: 6px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 10px; font-weight: 750; }
     .favorite-filter[aria-pressed="true"] { border-color: #b8cdbd; background: #e8f4ec; color: #087c3b; }
     .favorite-filter[data-outcome-filter="Up"][aria-pressed="true"] { border-color: #a7d6b7; background: #e4f5ea; color: #087c3b; }
     .favorite-filter[data-outcome-filter="Down"][aria-pressed="true"] { border-color: #e5b7b3; background: #fde9e8; color: #a33b2e; }
-    .favorite-filter-count { color: #78827b; font-size: 8px; }
-    .execution-parameters-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-    .execution-parameters-heading h2 { margin: 0; font-size: 12px; }
-    .execution-parameter-create { padding: 5px 8px; border: 1px solid #dfe6e0; border-radius: 6px; background: #fff; color: #087c3b; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; }
-    .execution-parameters-board { display: grid; flex: 0 0 128px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 0; margin-top: 6px; }
+    .favorite-filter-count { color: #78827b; font-size: 9px; }
+    .execution-parameters-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .execution-parameters-heading h2 { margin: 0; font-size: 13px; }
+    .rule-create-open, .execution-parameter-create { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border: 1px solid #087c3b; border-radius: 8px; background: #087c3b; color: #fff; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; transition: background .15s, border-color .15s; }
+    .rule-create-open:hover, .execution-parameter-create:hover { border-color: #056b31; background: #056b31; }
+    .execution-parameter-create { border-color: #cfe0d4; background: #eef7f0; color: #087c3b; }
+    .execution-parameter-create:hover { border-color: #b7d3bf; background: #e2f1e6; }
+    .execution-parameters-board { display: grid; flex: 0 0 144px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; margin-top: 8px; }
     .execution-parameter-lane { display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; padding: 8px; border: 1px solid #e6ebe7; border-radius: 10px; background: #f7f9f7; }
     .execution-parameter-lane .lane-heading { margin-bottom: 6px; }
     .execution-parameter-status { display: none; }
@@ -195,9 +220,9 @@ shadow.innerHTML = `
     .execution-parameter-checkbox { display: flex; grid-template-columns: auto 1fr; align-items: center; gap: 7px; }
     .execution-parameter-checkbox input { width: auto; margin: 0; }
     .execution-parameter-form [type="submit"] { min-height: 40px; }
-    .execution-parameter-builder { display: grid; width: min(900px, 100%); min-height: 460px; grid-template-columns: minmax(230px, .82fr) minmax(0, 1.18fr); margin: 0 auto; overflow: hidden; border: 1px solid #e1e8e2; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #17211b0a; }
+    .execution-parameter-builder { display: grid; width: min(940px, 100%); min-height: 480px; grid-template-columns: minmax(250px, .82fr) minmax(0, 1.18fr); margin: 0 auto; overflow: hidden; border: 1px solid #e1e8e2; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #17211b0a; }
     .rule-builder { min-height: 0; flex: 1 0 auto; }
-    .execution-parameter-flow { display: flex; min-width: 0; flex-direction: column; padding: 22px 18px; background: linear-gradient(155deg, #f3f8f4, #f8faf8 62%, #eef5f0); }
+    .execution-parameter-flow { display: flex; min-width: 0; flex-direction: column; padding: 24px 20px; background: linear-gradient(155deg, #f3f8f4, #f8faf8 62%, #eef5f0); }
     .execution-parameter-flow-kicker { display: inline-flex; align-items: center; gap: 7px; color: #78827b; font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
     .execution-parameter-flow-kicker::before { width: 7px; height: 7px; border-radius: 50%; background: #087c3b; box-shadow: 0 0 0 3px #087c3b18; content: ""; }
     .execution-parameter-flow h2 { margin: 13px 0 5px; font-size: 20px; letter-spacing: -.025em; }
@@ -223,57 +248,57 @@ shadow.innerHTML = `
     .execution-parameter-flow-explanation p { margin: 3px 0 0; color: #78827b; font-size: 9px; line-height: 1.45; }
     .execution-parameter-flow-note-icon { display: grid; width: 16px; height: 16px; justify-self: center; place-items: center; border-radius: 50%; background: #e8f4ec; color: #087c3b; font-size: 10px; font-weight: 800; }
     .execution-parameter-flow-note-text { min-width: 0; padding-top: 8px; border-top: 1px solid #e7ede8; color: #78827b; font-size: 9px; line-height: 1.5; }
-    .execution-parameter-editor { display: flex; min-width: 0; flex-direction: column; padding: 22px; }
-    .execution-parameter-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-    .execution-parameter-editor-heading small { display: block; margin-bottom: 4px; color: #78827b; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
-    .execution-parameter-editor-heading h2 { margin: 0; font-size: 16px; }
-    .execution-parameter-editor-badge { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #e1e8e2; border-radius: 999px; background: #f7f9f7; color: #657168; font-size: 9px; font-weight: 700; }
-    .execution-parameter-form { width: 100%; max-width: none; margin: 0; gap: 13px; }
-    .execution-parameter-form > label:not(.execution-parameter-effect) { gap: 6px; color: #435047; font-size: 10px; font-weight: 700; }
-    .execution-parameter-form input, .execution-parameter-form select { min-height: 38px; border-color: #dfe6e0; border-radius: 8px; background-color: #fbfcfb; font-size: 11px; }
-    .execution-parameter-form select { padding: 8px 24px 8px 7px; }
+    .execution-parameter-editor { display: flex; min-width: 0; flex-direction: column; padding: 24px; }
+    .execution-parameter-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .execution-parameter-editor-heading small { display: block; margin-bottom: 4px; color: #78827b; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+    .execution-parameter-editor-heading h2 { margin: 0; font-size: 17px; }
+    .execution-parameter-editor-badge { flex: 0 0 auto; padding: 5px 10px; border: 1px solid #e1e8e2; border-radius: 999px; background: #f7f9f7; color: #657168; font-size: 10px; font-weight: 700; }
+    .execution-parameter-form { width: 100%; max-width: none; margin: 0; gap: 15px; }
+    .execution-parameter-form > label:not(.execution-parameter-effect) { gap: 6px; color: #435047; font-size: 11px; font-weight: 700; }
+    .execution-parameter-form input, .execution-parameter-form select { min-height: 38px; border-color: #dfe6e0; border-radius: 8px; background-color: #fbfcfb; font-size: 12px; }
+    .execution-parameter-form select { padding: 8px 28px 8px 10px; }
     .execution-parameter-form input:focus, .execution-parameter-form select:focus { border-color: #75ad86; outline: 3px solid #087c3b16; }
-    .execution-parameter-condition { padding: 12px; border: 1px solid #e6ebe7; border-radius: 11px; background: #fafcfa; }
-    .execution-parameter-editor-section-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; color: #435047; font-size: 10px; font-weight: 750; }
-    .execution-parameter-editor-section-heading span { display: grid; width: 19px; height: 19px; place-items: center; border-radius: 6px; background: #e8f4ec; color: #087c3b; font-size: 8px; font-weight: 800; }
-    .execution-parameter-expression { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 8px; }
-    .execution-parameter-expression > span, .execution-parameter-expression > strong { padding: 0; color: #657168; font-size: 10px; }
+    .execution-parameter-condition { padding: 14px; border: 1px solid #e6ebe7; border-radius: 12px; background: #fafcfa; }
+    .execution-parameter-editor-section-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #435047; font-size: 11px; font-weight: 750; }
+    .execution-parameter-editor-section-heading span { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 6px; background: #e8f4ec; color: #087c3b; font-size: 9px; font-weight: 800; }
+    .execution-parameter-expression { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 10px; }
+    .execution-parameter-expression > span, .execution-parameter-expression > strong { padding: 0; color: #657168; font-size: 11px; }
     .execution-parameter-expression > strong { color: #26332a; }
-    .execution-parameter-expression-fields { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
-    .execution-parameter-expression-fields label { min-width: 0; gap: 5px; color: #78827b; font-size: 9px; font-weight: 650; }
-    .execution-parameter-effect { margin: 0; gap: 6px; color: #435047; font-size: 10px; font-weight: 700; }
-    .execution-parameter-form .save-actions { gap: 7px; margin-top: 2px; }
-    .execution-parameter-form .save-action { min-height: 40px; padding: 8px; font-size: 10px; }
+    .execution-parameter-expression-fields { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+    .execution-parameter-expression-fields label { min-width: 0; gap: 5px; color: #59645d; font-size: 10px; font-weight: 650; }
+    .execution-parameter-effect { margin: 0; gap: 6px; color: #435047; font-size: 11px; font-weight: 700; }
+    .execution-parameter-form .save-actions { gap: 10px; margin-top: 4px; }
+    .execution-parameter-form .save-action { min-height: 40px; padding: 8px 12px; font-size: 11px; }
     .execution-parameter-form .save-action.favorite { border: 1px solid #f1dfc7; background: #fff9f0; color: #a96108; }
     .execution-parameter-form .save-action.favorite:hover { background: #fff2df; }
-    .execution-parameter-form .execution-parameter-cancel { padding: 7px; border: 1px solid #e1e6e2; border-radius: 7px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; }
+    .execution-parameter-form .execution-parameter-cancel { padding: 8px 12px; border: 1px solid #e1e6e2; border-radius: 8px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .execution-parameter-form [hidden] { display: none; }
-    .rule-builder .execution-parameter-editor { padding: 14px; }
-    .rule-builder .execution-parameter-editor-heading { margin-bottom: 9px; }
-    .rule-builder .rule-form { width: 100%; max-width: none; margin: 0; gap: 6px; }
-    .rule-builder .rule-form > label:not(.execution-parameter-checkbox) { gap: 3px; color: #435047; font-size: 9px; font-weight: 700; }
-    .rule-builder .rule-form input:not([type="checkbox"]), .rule-builder .rule-form select { min-height: 31px; border-color: #dfe6e0; border-radius: 7px; background-color: #fbfcfb; font-size: 10px; }
-    .rule-builder .rule-form select { padding: 5px 22px 5px 7px; }
-    .rule-builder .rule-form .row { gap: 6px; }
-    .rule-builder .rule-form .row label { min-width: 0; gap: 3px; color: #78827b; font-size: 8px; font-weight: 650; }
-    .rule-builder .rule-form .execution-parameter-condition { padding: 7px; }
-    .rule-builder .rule-form .execution-parameter-editor-section-heading { margin-bottom: 5px; }
+    .rule-builder .execution-parameter-editor { padding: 22px 24px; }
+    .rule-builder .execution-parameter-editor-heading { margin-bottom: 14px; }
+    .rule-builder .rule-form { width: 100%; max-width: none; margin: 0; gap: 12px; }
+    .rule-builder .rule-form > label:not(.execution-parameter-checkbox) { gap: 5px; color: #435047; font-size: 11px; font-weight: 700; }
+    .rule-builder .rule-form input:not([type="checkbox"]), .rule-builder .rule-form select { min-height: 36px; border-color: #dfe6e0; border-radius: 8px; background-color: #fbfcfb; font-size: 12px; }
+    .rule-builder .rule-form select { padding: 7px 28px 7px 10px; }
+    .rule-builder .rule-form .row { gap: 10px; }
+    .rule-builder .rule-form .row + .row { margin-top: 8px; }
+    .rule-builder .rule-form .row label { min-width: 0; gap: 5px; color: #59645d; font-size: 10px; font-weight: 650; }
+    .rule-builder .rule-form .execution-parameter-condition { padding: 13px 14px; }
+    .rule-builder .rule-form .execution-parameter-editor-section-heading { margin-bottom: 10px; }
     .rule-builder .rule-form .execution-parameter-condition + .execution-parameter-condition { margin-top: 0; }
-    .rule-builder .rule-form > .execution-parameter-condition:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 4px 8px; }
+    .rule-builder .rule-form > .execution-parameter-condition:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 6px 12px; }
     .rule-builder .rule-form > .execution-parameter-condition:first-child .execution-parameter-editor-section-heading { margin: 0; }
     .rule-builder .rule-form .market-outcomes { display: flex; min-width: 0; justify-content: flex-end; gap: 0; max-height: none; overflow: hidden; }
-    .rule-builder .rule-form .market-outcomes > .empty { max-width: 180px; margin: 0; color: #78827b; font-size: 8px; line-height: 1.3; text-align: right; }
-    .rule-builder .rule-form .market-outcomes .market-group { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; }
-    .rule-builder .rule-form .market-outcomes .market-title { flex: 1 1 auto; min-width: 0; font-size: 8px; }
-    .rule-builder .rule-form .market-outcomes .outcome-options { width: min(150px, 58%); flex: 0 1 150px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-    .rule-builder .rule-form .outcome-choice { min-width: 0; }
-    .rule-builder .rule-form .outcome-choice { min-height: 30px; padding: 4px 6px; font-size: 10px; }
-    .rule-builder .rule-form .execution-parameter-checkbox { padding: 1px 0; color: #59645d; font-size: 9px; }
-    .rule-builder .rule-form .execution-parameter-checkbox input { width: 13px; height: 13px; }
+    .rule-builder .rule-form .market-outcomes > .empty { max-width: 220px; margin: 0; color: #78827b; font-size: 10px; line-height: 1.35; text-align: right; }
+    .rule-builder .rule-form .market-outcomes .market-group { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
+    .rule-builder .rule-form .market-outcomes .market-title { flex: 1 1 auto; min-width: 0; font-size: 10px; }
+    .rule-builder .rule-form .market-outcomes .outcome-options { width: min(170px, 60%); flex: 0 1 170px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .rule-builder .rule-form .outcome-choice { min-width: 0; min-height: 36px; padding: 6px 10px; font-size: 11px; }
+    .rule-builder .rule-form .execution-parameter-checkbox { margin-top: 8px; padding: 2px 0; color: #59645d; font-size: 11px; }
+    .rule-builder .rule-form .execution-parameter-checkbox input { width: 15px; height: 15px; }
     .rule-builder .rule-form .execution-options-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
-    .rule-builder .rule-form .save-actions { gap: 7px; }
-    .rule-builder .rule-form .save-action { min-height: 34px; padding: 6px; font-size: 9px; }
-    .rule-builder .rule-form .cancel-edit { padding: 7px; border: 1px solid #e1e6e2; border-radius: 7px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; }
+    .rule-builder .rule-form .save-actions { gap: 10px; margin-top: 2px; }
+    .rule-builder .rule-form .save-action { min-height: 40px; padding: 8px 12px; font-size: 11px; }
+    .rule-builder .rule-form .cancel-edit { padding: 8px 12px; border: 1px solid #e1e6e2; border-radius: 8px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     @media (max-width: 700px) {
       .execution-parameter-builder { grid-template-columns: minmax(0, 1fr); }
       .execution-parameter-flow { padding: 17px; }
@@ -361,7 +386,10 @@ shadow.innerHTML = `
     .simulation-reset-wallet { justify-self: start; min-height: 34px; padding: 7px 10px; border: 1px solid #f0d7d4; border-radius: 7px; background: #fff; color: #a33b2e; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .simulation-reset-wallet:hover { border-color: #d7aaa5; background: #fff7f6; }
     .simulation-reset-wallet:disabled { cursor: wait; opacity: .6; }
-    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .section-heading-title { display: flex; align-items: center; gap: 8px; }
+    .section-heading-title h2 { margin: 0; }
+    .section-heading-actions { display: flex; align-items: center; gap: 8px; }
     .count-chip { padding: 4px 8px; border-radius: 999px; background: #f1f3f1; color: #59645d; font-size: 10px; font-weight: 700; }
     .archive-list { display: grid; gap: 8px; margin-top: 12px; }
     .archive-card { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid #e1e7e2; border-radius: 8px; background: #fff; color: #435047; font-size: 11px; overflow-wrap: anywhere; }
@@ -479,10 +507,7 @@ shadow.innerHTML = `
         <button id="simulation-tab-main" class="tab" type="button" role="tab" data-view="simulation" aria-controls="panel-simulation" aria-label="Simulação" aria-selected="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg><span>Simulação</span>
         </button>
-        <button id="create-tab" class="tab" type="button" role="tab" data-view="create" aria-controls="panel-create" aria-label="Criar" aria-selected="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Criar</span>
-        </button>
-        <button id="rules-tab" class="tab" type="button" role="tab" data-view="rules" aria-controls="panel-rules" aria-label="Regras" aria-selected="false">
+        <button id="rules-tab" class="tab" type="button" role="tab" data-view="rules" aria-controls="panel-rules" aria-label="Regras" aria-selected="true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Regras</span>
         </button>
         <button id="analysis-tab" class="tab" type="button" role="tab" data-view="analysis" aria-controls="panel-analysis" aria-label="Análise" aria-selected="false">
@@ -496,10 +521,13 @@ shadow.innerHTML = `
         </button>
       </nav>
       <main class="views">
-    <div id="panel-create" class="view active" data-panel="create" role="tabpanel" aria-labelledby="create-tab">
-      <div class="create-mode-tabs" role="tablist" aria-label="Tipo de criação">
-        <button id="create-rule-mode-tab" class="create-mode-tab" type="button" role="tab" data-create-mode="rule" aria-controls="create-rule-mode-panel" aria-selected="true">Criar regra</button>
-        <button id="create-parameter-mode-tab" class="create-mode-tab" type="button" role="tab" data-create-mode="parameters" aria-controls="create-parameter-mode-panel" aria-selected="false">Parâmetros</button>
+    <div id="panel-create" class="view" data-panel="create" role="tabpanel" aria-labelledby="rules-tab" hidden>
+      <div class="create-topbar">
+        <button class="create-back-button" type="button">← Voltar para Regras</button>
+        <div class="create-mode-tabs" role="tablist" aria-label="Tipo de criação">
+          <button id="create-rule-mode-tab" class="create-mode-tab" type="button" role="tab" data-create-mode="rule" aria-controls="create-rule-mode-panel" aria-selected="true">Criar regra</button>
+          <button id="create-parameter-mode-tab" class="create-mode-tab" type="button" role="tab" data-create-mode="parameters" aria-controls="create-parameter-mode-panel" aria-selected="false">Parâmetros</button>
+        </div>
       </div>
       <section id="create-rule-mode-panel" class="create-mode-panel" data-create-mode-panel="rule" role="tabpanel" aria-labelledby="create-rule-mode-tab">
         <div class="execution-parameter-builder rule-builder">
@@ -626,8 +654,13 @@ shadow.innerHTML = `
         </div>
         </section>
       </div>
-    <div id="panel-rules" class="view" data-panel="rules" role="tabpanel" aria-labelledby="rules-tab" hidden>
-      <div class="section-heading"><h2>Regras</h2><span class="count-chip rules-count">0</span></div>
+    <div id="panel-rules" class="view active" data-panel="rules" role="tabpanel" aria-labelledby="rules-tab">
+      <div class="section-heading">
+        <div class="section-heading-title"><h2>Regras</h2><span class="count-chip rules-count">0</span></div>
+        <div class="section-heading-actions">
+          <button class="rule-create-open" type="button">+ Criar regra</button>
+        </div>
+      </div>
       <div class="board" aria-label="Quadro de regras">
         <section class="board-lane" data-lane="ordered" aria-label="Em Fila">
           <h3 class="lane-heading">Em Fila <span class="lane-count">0</span></h3>
@@ -649,7 +682,7 @@ shadow.innerHTML = `
       </div>
       <div class="execution-parameters-heading">
         <h2>Parâmetros de Execução</h2>
-        <button class="execution-parameter-create" type="button">Criar parâmetro</button>
+        <button class="execution-parameter-create" type="button">+ Criar parâmetro</button>
       </div>
       <div class="execution-parameters-board" aria-label="Parâmetros de execução e favoritos">
         <section class="execution-parameter-lane">
@@ -664,7 +697,15 @@ shadow.innerHTML = `
     </div>
     <div id="panel-analysis" class="view" data-panel="analysis" role="tabpanel" aria-labelledby="analysis-tab" hidden>
       <div class="analysis-heading">
-        <div><h2>Análise do mercado</h2><p class="analysis-market-title">Abra um mercado com resultados Up/Down.</p></div>
+        <div>
+          <h2>Análise &amp; Oráculo</h2>
+          <p class="analysis-market-title">Abra um mercado com resultados Up/Down.</p>
+          <div class="analysis-market-badges">
+            <span class="analysis-badge timeframe" data-analysis-badge="timeframe">Detectando mercado…</span>
+            <span class="analysis-badge remaining" data-analysis-badge="remaining">Tempo restante: —</span>
+            <span class="analysis-badge window" data-analysis-badge="window">Janela: —</span>
+          </div>
+        </div>
         <button class="analysis-refresh" type="button">Atualizar</button>
       </div>
       <p class="analysis-status" role="status" aria-live="polite">Aguardando dados do mercado.</p>
@@ -674,20 +715,45 @@ shadow.innerHTML = `
         <article class="analysis-price-card beat"><span>Preço To Beat</span><strong data-analysis-value="beat">—</strong><small data-analysis-detail="beat">Limite usado para resolver o resultado.</small></article>
       </div>
       <div class="analysis-metrics">
-        <article class="analysis-metric"><span>Tendência Up · janela observada</span><strong data-analysis-value="trend">—</strong><small data-analysis-detail="trend">Calculada pelas cotações observadas nesta página.</small></article>
-        <article class="analysis-metric"><span>Previsão fixa do mercado</span><strong data-analysis-value="forecast">—</strong><small data-analysis-detail="forecast">Calculada uma única vez até o fim deste mercado.</small></article>
+        <article class="analysis-metric"><span>Tendência Up · janela adaptativa</span><strong data-analysis-value="trend">—</strong><small data-analysis-detail="trend">Calculada pelas cotações observadas nesta página.</small></article>
+        <article class="analysis-metric"><span>Oráculo ao vivo · previsão</span><strong data-analysis-value="forecast">—</strong><small data-analysis-detail="forecast">Combina dados do mercado e fontes externas.</small></article>
       </div>
       <section class="analysis-section">
+        <div class="analysis-oracle-header">
+          <h3>Sinais do Oráculo (interno + externo)</h3>
+          <span class="analysis-oracle-confidence" data-oracle-confidence>Aguardando dados</span>
+        </div>
+        <div class="analysis-oracle-signals">
+          <article class="analysis-signal-card" data-oracle-signal="intrinsic">
+            <div class="analysis-signal-top"><strong>Valor Intrínseco &amp; Tempo</strong><span class="analysis-signal-dir" data-signal-direction>—</span></div>
+            <small data-signal-detail>Distância para o Price To Beat ajustada pela volatilidade e tempo restante.</small>
+          </article>
+          <article class="analysis-signal-card" data-oracle-signal="external">
+            <div class="analysis-signal-top"><strong>Momentum Externo &amp; Fluxo</strong><span class="analysis-signal-dir" data-signal-direction>—</span></div>
+            <small data-signal-detail>Candles recentes (Binance) e pressão compradora agressiva.</small>
+          </article>
+          <article class="analysis-signal-card" data-oracle-signal="internal">
+            <div class="analysis-signal-top"><strong>Tendência &amp; Consenso (Polymarket)</strong><span class="analysis-signal-dir" data-signal-direction>—</span></div>
+            <small data-signal-detail>Direção e velocidade das cotações observadas na página.</small>
+          </article>
+          <article class="analysis-signal-card" data-oracle-signal="book">
+            <div class="analysis-signal-top"><strong>Pressão do Livro (CLOB)</strong><span class="analysis-signal-dir" data-signal-direction>—</span></div>
+            <small data-signal-detail>Desequilíbrio líquido de liquidez nos livros Up e Down.</small>
+          </article>
+        </div>
+        <p class="analysis-note">Os pesos dos sinais se adaptam automaticamente à duração detectada do mercado (5 min, 15 min, 1 hora ou 4h+).</p>
+      </section>
+      <section class="analysis-section">
         <h3>Cotações observadas</h3>
-        <svg class="analysis-chart" viewBox="0 0 600 180" role="img" aria-label="Histórico de cotações Up e Down nos últimos cinco minutos">
+        <svg class="analysis-chart" viewBox="0 0 600 180" role="img" aria-label="Histórico de cotações Up e Down na janela adaptativa">
           <path class="analysis-chart-grid" d="M40 20H590M40 85H590M40 150H590M40 20V150M315 20V150M590 20V150"/>
           <path class="analysis-chart-up"></path><path class="analysis-chart-down"></path>
-          <text class="analysis-chart-time" x="40" y="170">-5 min</text>
-          <text class="analysis-chart-time" x="315" y="170" text-anchor="middle">-2:30</text>
-          <text class="analysis-chart-time" x="590" y="170" text-anchor="end">Agora</text>
+          <text class="analysis-chart-time" data-chart-label="start" x="40" y="170">-15 min</text>
+          <text class="analysis-chart-time" data-chart-label="mid" x="315" y="170" text-anchor="middle">-7 min</text>
+          <text class="analysis-chart-time" data-chart-label="end" x="590" y="170" text-anchor="end">Agora</text>
         </svg>
         <div class="analysis-legend"><span><i></i>Up</span><span><i class="down-dot"></i>Down</span><span class="analysis-sample-count">0 observações</span></div>
-        <p class="analysis-note">O gráfico usa apenas observações feitas enquanto esta página está aberta; não representa histórico anterior nem previsão.</p>
+        <p class="analysis-note">A janela do gráfico e o intervalo de amostragem se ajustam automaticamente ao tipo de mercado detectado.</p>
       </section>
       <section class="analysis-section">
         <h3>Livro de ofertas deste mercado</h3>
@@ -892,10 +958,18 @@ shadow.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => selectView(tab.dataset.view));
 });
 setupExecutionParameterUI();
+shadow.querySelector(".create-back-button").addEventListener("click", () => {
+  selectView("rules");
+});
+shadow.querySelector(".rule-create-open").addEventListener("click", () => {
+  resetRuleForm();
+  selectCreateMode("rule");
+  selectView("create");
+});
 shadow.querySelector(".execution-parameter-create").addEventListener("click", () => {
   resetExecutionParameterForm();
-  selectView("create");
   selectCreateMode("parameters");
+  selectView("create");
 });
 shadow.querySelectorAll("[data-create-mode]").forEach((tab, index, tabs) => {
   tab.addEventListener("click", () => selectCreateMode(tab.dataset.createMode));

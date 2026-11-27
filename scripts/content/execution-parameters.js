@@ -608,6 +608,7 @@ async function saveExecutionParameterFromForm(event) {
         ? "O modelo está disponível em Favoritos na aba Regras."
         : "O parâmetro já está sendo aplicado às regras que o respeitam.",
       "success");
+    selectView("rules");
   }
 }
 

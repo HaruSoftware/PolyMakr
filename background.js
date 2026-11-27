@@ -11,6 +11,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message?.type === "POLYMAKR_ORACLE_EXTERNAL_DATA") {
+    fetchOracleExternalData(message.symbol, message.timeframe)
+      .then((result) => sendResponse({ result }))
+      .catch((error) => sendResponse({ error: error.message || String(error) }));
+    return true;
+  }
+
   if (message?.type === "POLYMAKR_SIMULATION_BOOK") {
     const tokenId = String(message.tokenId || "");
     if (!/^\d+$/.test(tokenId)) {
@@ -65,66 +72,191 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
+const SYMBOL_TO_COINBASE_PRODUCT = {
+  BTCUSDT: "BTC-USD",
+  ETHUSDT: "ETH-USD",
+  SOLUSDT: "SOL-USD",
+  XRPUSDT: "XRP-USD",
+  DOGEUSDT: "DOGE-USD",
+  ADAUSDT: "ADA-USD",
+  AVAXUSDT: "AVAX-USD",
+  LINKUSDT: "LINK-USD",
+  SUIUSDT: "SUI-USD",
+  LTCUSDT: "LTC-USD"
+};
+
+const SYMBOL_TO_COINGECKO_ID = {
+  BTCUSDT: "bitcoin",
+  ETHUSDT: "ethereum",
+  SOLUSDT: "solana",
+  XRPUSDT: "ripple",
+  DOGEUSDT: "dogecoin",
+  ADAUSDT: "cardano",
+  AVAXUSDT: "avalanche-2",
+  BNBUSDT: "binancecoin",
+  LINKUSDT: "chainlink",
+  MATICUSDT: "matic-network",
+  POLUSDT: "polygon-ecosystem-token",
+  SUIUSDT: "sui",
+  LTCUSDT: "litecoin"
+};
+
+async function fetchCoinbaseSpot(symbol) {
+  const coinbaseProduct = SYMBOL_TO_COINBASE_PRODUCT[symbol];
+  if (!coinbaseProduct) throw new Error("Par não suportado na Coinbase");
+  const response = await fetchWithTimeout(`https://api.exchange.coinbase.com/products/${coinbaseProduct}/ticker`);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const result = await response.json();
+  const price = Number(result.price);
+  if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
+  return { price, symbol, checkedAt: Date.now(), source: "Coinbase" };
+}
+
+async function fetchBinanceSpot(symbol) {
+  const url = new URL("https://api.binance.com/api/v3/ticker/price");
+  url.searchParams.set("symbol", symbol);
+  const response = await fetchWithTimeout(url.toString());
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const result = await response.json();
+  const price = Number(result.price);
+  if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
+  return { price, symbol, checkedAt: Date.now(), source: "Binance" };
+}
+
+async function fetchCoinGeckoSpot(symbol) {
+  const coinGeckoId = SYMBOL_TO_COINGECKO_ID[symbol];
+  if (!coinGeckoId) throw new Error("Ativo não mapeado no CoinGecko");
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${coinGeckoId}&vs_currencies=usd`;
+  const response = await fetchWithTimeout(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const result = await response.json();
+  const price = Number(result[coinGeckoId]?.usd);
+  if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
+  return { price, symbol, checkedAt: Date.now(), source: "CoinGecko" };
+}
+
+async function fetchBinanceKlines(symbol, timeframe) {
+  const config = timeframe === "medium"
+    ? { interval: "5m", intervalMinutes: 5, limit: 24 }
+    : timeframe === "long"
+      ? { interval: "15m", intervalMinutes: 15, limit: 24 }
+      : { interval: "1m", intervalMinutes: 1, limit: 30 };
+
+  const url = new URL("https://api.binance.com/api/v3/klines");
+  url.searchParams.set("symbol", symbol);
+  url.searchParams.set("interval", config.interval);
+  url.searchParams.set("limit", String(config.limit));
+  const response = await fetchWithTimeout(url.toString());
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const raw = await response.json();
+  if (!Array.isArray(raw) || raw.length < 3) {
+    throw new Error("Histórico de candles insuficiente.");
+  }
+
+  const candles = raw.map((item) => ({
+    openTime: Number(item[0]),
+    open: Number(item[1]),
+    high: Number(item[2]),
+    low: Number(item[3]),
+    close: Number(item[4]),
+    volume: Number(item[5]),
+    closeTime: Number(item[6]),
+    takerBuyVolume: Number(item[9])
+  })).filter((c) => Number.isFinite(c.close) && c.close > 0);
+
+  if (candles.length < 3) throw new Error("Candles inválidos.");
+
+  const returns = [];
+  for (let i = 1; i < candles.length; i += 1) {
+    const prev = candles[i - 1].close;
+    const curr = candles[i].close;
+    if (prev > 0 && curr > 0) {
+      returns.push(Math.log(curr / prev));
+    }
+  }
+  const meanReturn = returns.length
+    ? returns.reduce((sum, r) => sum + r, 0) / returns.length
+    : 0;
+  const variance = returns.length > 1
+    ? returns.reduce((sum, r) => sum + (r - meanReturn) ** 2, 0) / (returns.length - 1)
+    : 0;
+  const sigmaPerCandle = Math.sqrt(Math.max(0, variance));
+  const sigmaPerMinute = sigmaPerCandle / Math.sqrt(config.intervalMinutes);
+
+  const latest = candles[candles.length - 1];
+  const lookbackShort = candles[Math.max(0, candles.length - 4)];
+  const lookbackMedium = candles[Math.max(0, candles.length - 11)];
+  const lookbackFull = candles[0];
+
+  const pctChange = (from, to) => (from > 0 ? ((to - from) / from) * 100 : 0);
+  const recentCandles = candles.slice(-5);
+  const totalVol = recentCandles.reduce((sum, c) => sum + (Number.isFinite(c.volume) ? c.volume : 0), 0);
+  const takerBuyVol = recentCandles.reduce((sum, c) => sum + (Number.isFinite(c.takerBuyVolume) ? c.takerBuyVolume : 0), 0);
+  const takerBuyRatio = totalVol > 0 ? takerBuyVol / totalVol : 0.5;
+
+  return {
+    interval: config.interval,
+    intervalMinutes: config.intervalMinutes,
+    candleCount: candles.length,
+    latestClose: latest.close,
+    sigmaPerMinute,
+    momentumShortPct: pctChange(lookbackShort.close, latest.close),
+    momentumMediumPct: pctChange(lookbackMedium.close, latest.close),
+    momentumFullPct: pctChange(lookbackFull.close, latest.close),
+    takerBuyRatio
+  };
+}
+
+async function fetchOracleExternalData(symbol, timeframe = "short") {
+  if (!/^[A-Z0-9]+USDT$/.test(String(symbol || ""))) {
+    throw new Error("O ativo independente solicitado é inválido.");
+  }
+
+  const [coinbaseResult, binanceResult, klinesResult] = await Promise.allSettled([
+    fetchCoinbaseSpot(symbol),
+    fetchBinanceSpot(symbol),
+    fetchBinanceKlines(symbol, timeframe)
+  ]);
+
+  const spots = [coinbaseResult, binanceResult]
+    .filter((r) => r.status === "fulfilled")
+    .map((r) => r.value);
+
+  if (spots.length === 0) {
+    const cg = await fetchCoinGeckoSpot(symbol);
+    spots.push(cg);
+  }
+
+  const avgPrice = spots.reduce((sum, s) => sum + s.price, 0) / spots.length;
+  const sources = spots.map((s) => s.source).join(" + ");
+  const klines = klinesResult.status === "fulfilled" ? klinesResult.value : null;
+
+  return {
+    price: avgPrice,
+    symbol,
+    checkedAt: Date.now(),
+    source: sources,
+    spots,
+    klines
+  };
+}
+
 async function fetchIndependentAssetPrice(symbol) {
   if (!/^[A-Z0-9]+USDT$/.test(String(symbol || ""))) {
     throw new Error("O ativo independente solicitado é inválido.");
   }
-  const symbolToCoinbaseProduct = {
-    BTCUSDT: "BTC-USD",
-    ETHUSDT: "ETH-USD",
-    SOLUSDT: "SOL-USD",
-    XRPUSDT: "XRP-USD"
-  };
-  const coinbaseProduct = symbolToCoinbaseProduct[symbol];
   const failures = [];
-
-  if (coinbaseProduct) {
+  for (const [label, fn] of [
+    ["Coinbase", () => fetchCoinbaseSpot(symbol)],
+    ["Binance", () => fetchBinanceSpot(symbol)],
+    ["CoinGecko", () => fetchCoinGeckoSpot(symbol)]
+  ]) {
     try {
-      const response = await fetchWithTimeout(`https://api.exchange.coinbase.com/products/${coinbaseProduct}/ticker`);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const result = await response.json();
-      const price = Number(result.price);
-      if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
-      return { price, symbol, checkedAt: Date.now(), source: "Coinbase" };
+      return await fn();
     } catch (error) {
-      failures.push(`Coinbase: ${error.message || String(error)}`);
+      failures.push(`${label}: ${error.message || String(error)}`);
     }
   }
-
-  try {
-    const url = new URL("https://api.binance.com/api/v3/ticker/price");
-    url.searchParams.set("symbol", symbol);
-    const response = await fetchWithTimeout(url.toString());
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const result = await response.json();
-    const price = Number(result.price);
-    if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
-    return { price, symbol, checkedAt: Date.now(), source: "Binance" };
-  } catch (error) {
-    failures.push(`Binance: ${error.message || String(error)}`);
-  }
-
-  const coinGeckoIds = {
-    BTCUSDT: "bitcoin",
-    ETHUSDT: "ethereum",
-    SOLUSDT: "solana",
-    XRPUSDT: "ripple"
-  };
-  const coinGeckoId = coinGeckoIds[symbol];
-  if (coinGeckoId) {
-    try {
-      const url = `https://api.coingecko.com/api/v3/simple/price?ids=${coinGeckoId}&vs_currencies=usd`;
-      const response = await fetchWithTimeout(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const result = await response.json();
-      const price = Number(result[coinGeckoId]?.usd);
-      if (!Number.isFinite(price) || price <= 0) throw new Error("preço inválido");
-      return { price, symbol, checkedAt: Date.now(), source: "CoinGecko" };
-    } catch (error) {
-      failures.push(`CoinGecko: ${error.message || String(error)}`);
-    }
-  }
-
   throw new Error(`Falha nas fontes independentes — ${failures.join("; ")}`);
 }
 
