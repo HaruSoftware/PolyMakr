@@ -5,6 +5,12 @@
   background: #fff;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #edf3ef;
+  background: #111713;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -46,6 +52,12 @@ header p,
   margin: 3px 0 0;
   color: #6c776f;
   font-size: 11px;
+}
+
+:root[data-theme="dark"] header p,
+:root[data-theme="dark"] .footnote,
+:root[data-theme="dark"] .notice {
+  color: #aebbb3;
 }
 
 .notice {

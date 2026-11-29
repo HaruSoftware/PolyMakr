@@ -5,6 +5,7 @@ const ARCHIVE_KEY = "polymakr.archive";
 const WALLET_KEY = "polymakr.walletAddress";
 const EXECUTION_STATE_PREFIX = "polymakr.execution.";
 const EXECUTION_SCHEMA_KEY = "polymakr.executionSchema";
+const THEME_KEY = "polymakr.theme";
 const host = document.createElement("div");
 host.id = HOST_ID;
 document.documentElement.append(host);
@@ -299,6 +300,129 @@ shadow.innerHTML = `
     .rule-builder .rule-form .save-actions { gap: 10px; margin-top: 2px; }
     .rule-builder .rule-form .save-action { min-height: 40px; padding: 8px 12px; font-size: 11px; }
     .rule-builder .rule-form .cancel-edit { padding: 8px 12px; border: 1px solid #e1e6e2; border-radius: 8px; background: #fff; color: #59645d; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
+    :host([data-theme="dark"]) .panel,
+    :host([data-theme="dark"]) .toast,
+    :host([data-theme="dark"]) .favorite-dialog,
+    :host([data-theme="dark"]) .archive-delete-dialog,
+    :host([data-theme="dark"]) .simulation-reset-dialog,
+    :host([data-theme="dark"]) .more-popup {
+      background: #111713;
+      color: #edf3ef;
+    }
+    :host([data-theme="dark"]) .top,
+    :host([data-theme="dark"]) .tabs,
+    :host([data-theme="dark"]) .board-lane,
+    :host([data-theme="dark"]) .execution-parameter-lane,
+    :host([data-theme="dark"]) .settings-section,
+    :host([data-theme="dark"]) .analysis-price-card,
+    :host([data-theme="dark"]) .analysis-metric,
+    :host([data-theme="dark"]) .analysis-section,
+    :host([data-theme="dark"]) .analysis-signal-card,
+    :host([data-theme="dark"]) .analysis-book-card,
+    :host([data-theme="dark"]) .rule-metric {
+      background: #19211c;
+      color: #edf3ef;
+    }
+    :host([data-theme="dark"]) .panel,
+    :host([data-theme="dark"]) .top,
+    :host([data-theme="dark"]) .tabs,
+    :host([data-theme="dark"]) .board-lane,
+    :host([data-theme="dark"]) .execution-parameter-lane,
+    :host([data-theme="dark"]) .settings-section,
+    :host([data-theme="dark"]) .rule,
+    :host([data-theme="dark"]) .template,
+    :host([data-theme="dark"]) .execution-parameter-card,
+    :host([data-theme="dark"]) .execution-parameter-form input,
+    :host([data-theme="dark"]) .execution-parameter-form select,
+    :host([data-theme="dark"]) .execution-parameter-builder,
+    :host([data-theme="dark"]) .favorite-dialog,
+    :host([data-theme="dark"]) .archive-delete-dialog,
+    :host([data-theme="dark"]) .simulation-reset-dialog,
+    :host([data-theme="dark"]) .more-popup {
+      border-color: #344239;
+    }
+    :host([data-theme="dark"]) .top { border-bottom-color: #344239; }
+    :host([data-theme="dark"]) .tabs { border-right-color: #344239; }
+    :host([data-theme="dark"]) .tab { color: #adb8b1; }
+    :host([data-theme="dark"]) .tab:hover { background: #223029; color: #edf3ef; }
+    :host([data-theme="dark"]) .tab[aria-selected="true"] { border-color: #356246; background: #1d3324; color: #70c68c; }
+    :host([data-theme="dark"]) .close,
+    :host([data-theme="dark"]) .create-back-button,
+    :host([data-theme="dark"]) .analysis-refresh,
+    :host([data-theme="dark"]) .card-remove,
+    :host([data-theme="dark"]) .more-actions button,
+    :host([data-theme="dark"]) .favorite-dialog-cancel,
+    :host([data-theme="dark"]) .archive-delete-cancel,
+    :host([data-theme="dark"]) .simulation-reset-cancel {
+      background: #19211c;
+      color: #cbd5cf;
+      border-color: #405047;
+    }
+    :host([data-theme="dark"]) .rule,
+    :host([data-theme="dark"]) .template,
+    :host([data-theme="dark"]) .execution-parameter-card,
+    :host([data-theme="dark"]) .execution-parameter-flow-node,
+    :host([data-theme="dark"]) .execution-parameter-type-panel,
+    :host([data-theme="dark"]) .execution-parameter-flow-explanation,
+    :host([data-theme="dark"]) .favorite-filter,
+    :host([data-theme="dark"]) .outcome-choice,
+    :host([data-theme="dark"]) .create-mode-tabs,
+    :host([data-theme="dark"]) .create-mode-tab,
+    :host([data-theme="dark"]) .more summary,
+    :host([data-theme="dark"]) .lane-count,
+    :host([data-theme="dark"]) .action-icon {
+      background: #19211c;
+      color: #d4ddd7;
+      border-color: #344239;
+    }
+    :host([data-theme="dark"]) input,
+    :host([data-theme="dark"]) select,
+    :host([data-theme="dark"]) .rule-builder .rule-form input,
+    :host([data-theme="dark"]) .rule-builder .rule-form select {
+      border-color: #405047;
+      background-color: #111713;
+      color: #edf3ef;
+    }
+    :host([data-theme="dark"]) .view,
+    :host([data-theme="dark"]) .rule-title,
+    :host([data-theme="dark"]) .template-title,
+    :host([data-theme="dark"]) .rule-market,
+    :host([data-theme="dark"]) .card-trigger strong,
+    :host([data-theme="dark"]) .analysis-signal-top strong,
+    :host([data-theme="dark"]) .analysis-book-card strong,
+    :host([data-theme="dark"]) h2,
+    :host([data-theme="dark"]) h3,
+    :host([data-theme="dark"]) h4 {
+      color: #edf3ef;
+    }
+    :host([data-theme="dark"]) .empty,
+    :host([data-theme="dark"]) .hint,
+    :host([data-theme="dark"]) .top small,
+    :host([data-theme="dark"]) .settings-section p,
+    :host([data-theme="dark"]) label,
+    :host([data-theme="dark"]) .card-market,
+    :host([data-theme="dark"]) .card-trigger,
+    :host([data-theme="dark"]) .rule-metric span,
+    :host([data-theme="dark"]) .analysis-market-title,
+    :host([data-theme="dark"]) .analysis-status,
+    :host([data-theme="dark"]) .analysis-price-card span,
+    :host([data-theme="dark"]) .analysis-price-card small,
+    :host([data-theme="dark"]) .analysis-metric span,
+    :host([data-theme="dark"]) .analysis-metric small,
+    :host([data-theme="dark"]) .analysis-signal-card small,
+    :host([data-theme="dark"]) .analysis-book-card p,
+    :host([data-theme="dark"]) .toast-message {
+      color: #aebbb3;
+    }
+    :host([data-theme="dark"]) .execution-parameter-flow,
+    :host([data-theme="dark"]) .execution-parameter-condition,
+    :host([data-theme="dark"]) .rule-builder .execution-parameter-condition {
+      background: #19211c;
+      border-color: #344239;
+    }
+    :host([data-theme="dark"]) .execution-parameter-builder {
+      background: #111713;
+    }
     @media (max-width: 700px) {
       .execution-parameter-builder { grid-template-columns: minmax(0, 1fr); }
       .execution-parameter-flow { padding: 17px; }
@@ -383,6 +507,8 @@ shadow.innerHTML = `
     .settings-section h3 { margin: 0; font-size: 13px; }
     .settings-section p { margin: 0; color: #657168; font-size: 11px; }
     .settings-section .wallet-settings { margin-top: 0; }
+    .theme-settings { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 10px; }
+    .theme-settings select { width: 150px; justify-self: end; }
     .simulation-reset-wallet { justify-self: start; min-height: 34px; padding: 7px 10px; border: 1px solid #f0d7d4; border-radius: 7px; background: #fff; color: #a33b2e; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
     .simulation-reset-wallet:hover { border-color: #d7aaa5; background: #fff7f6; }
     .simulation-reset-wallet:disabled { cursor: wait; opacity: .6; }
@@ -822,6 +948,17 @@ shadow.innerHTML = `
     <div id="panel-settings" class="view" data-panel="settings" role="tabpanel" aria-labelledby="settings-tab" hidden>
       <h2>Configurações</h2>
       <section class="settings-section">
+        <h3>Tema</h3>
+        <p>Escolha a aparência do painel e acompanhe automaticamente o tema do sistema.</p>
+        <label class="theme-settings">Tema
+          <select name="theme">
+            <option value="system">Sistema</option>
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+        </label>
+      </section>
+      <section class="settings-section">
         <h3>Acompanhamento de carteira</h3>
         <p>Informe o endereço público/proxy exibido na conta Polymarket. Nunca informe chave privada nem credenciais.</p>
         <form class="wallet-settings">
@@ -874,6 +1011,15 @@ shadow.innerHTML = `
   </div>
 `;
 
+function applyPanelTheme(theme) {
+  const normalizedTheme = ["light", "dark", "system"].includes(theme) ? theme : "system";
+  const effectiveTheme = normalizedTheme === "system"
+    ? (systemTheme.matches ? "dark" : "light")
+    : normalizedTheme;
+  host.dataset.theme = effectiveTheme;
+  if (themeSelect) themeSelect.value = normalizedTheme;
+}
+
 const panel = shadow.querySelector(".panel");
 const backdrop = shadow.querySelector(".backdrop");
 const quoteSelect = shadow.querySelector('[name="quote"]');
@@ -906,6 +1052,8 @@ const archiveDeleteMessage = shadow.querySelector(".archive-delete-message");
 const archiveDeleteConfirmButton = shadow.querySelector(".archive-delete-confirm");
 const walletForm = shadow.querySelector(".wallet-settings");
 const walletInput = walletForm.querySelector('[name="walletAddress"]');
+const themeSelect = shadow.querySelector('[name="theme"]');
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 const toastStack = shadow.querySelector(".toast-stack");
 const favoriteDialogBackdrop = shadow.querySelector(".favorite-dialog-backdrop");
 const favoriteDialog = shadow.querySelector(".favorite-dialog");
@@ -1044,8 +1192,24 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
+themeSelect.addEventListener("change", () => {
+  chrome.storage.local.set({ [THEME_KEY]: themeSelect.value });
+  applyPanelTheme(themeSelect.value);
+});
+
+systemTheme.addEventListener("change", async () => {
+  const stored = await chrome.storage.local.get(THEME_KEY);
+  applyPanelTheme(stored[THEME_KEY]);
+});
+chrome.storage.local.get(THEME_KEY).then((stored) => {
+  applyPanelTheme(stored[THEME_KEY]);
+});
+
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") return;
+  if (changes[THEME_KEY]) {
+    applyPanelTheme(changes[THEME_KEY].newValue);
+  }
   if (changes[RULES_KEY]?.newValue) {
     rules = changes[RULES_KEY].newValue;
     renderRules();
@@ -1093,6 +1257,7 @@ migrateMarketAgnosticStorage().then(async (stored) => {
   walletAddress = typeof stored[WALLET_KEY] === "string" ? stored[WALLET_KEY] : "";
   executionParameters = normalizeExecutionParameters(stored[EXECUTION_PARAMETERS_KEY]);
   executionParameterFavorites = normalizeExecutionParameters(stored[EXECUTION_PARAMETER_FAVORITES_KEY]);
+  applyPanelTheme(stored[THEME_KEY]);
   walletInput.value = walletAddress;
   let migratedFavorites = false;
   rules = rules.map((rule) => {
